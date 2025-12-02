@@ -3,461 +3,372 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Emoji Case Opener</title>
+    <title>Satellite Internet Config</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #0f172a; /* Slate 900 */
-            overflow-x: hidden;
-            user-select: none;
+        /* iOS-like Toggle Switch */
+        .toggle-checkbox:checked {
+            right: 0;
+            border-color: #34D399;
+        }
+        .toggle-checkbox:checked + .toggle-label {
+            background-color: #34D399;
+        }
+        
+        /* Smooth fade transitions */
+        .fade-enter {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        .fade-enter-active {
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 300ms, transform 300ms;
         }
 
-        /* The gold center line */
-        .center-line {
-            position: absolute;
-            left: 50%;
-            top: 0;
-            bottom: 0;
-            width: 4px;
-            background: linear-gradient(to bottom, transparent, #fbbf24, #fbbf24, transparent);
-            transform: translateX(-50%);
-            z-index: 20;
-            box-shadow: 0 0 10px #fbbf24;
+        /* Speedometer Gauge Animation */
+        .gauge-circle {
+            transition: stroke-dashoffset 0.1s linear;
         }
 
-        /* The Reel Container */
-        .reel-container {
-            mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
-            -webkit-mask-image: linear-gradient(to right, transparent, black 15%, black 85%, transparent);
+        /* Custom Scrollbar for list */
+        ::-webkit-scrollbar {
+            width: 0px;
+            background: transparent;
         }
 
-        .reel-track {
-            display: flex;
-            gap: 1rem; /* 16px */
-            will-change: transform;
-            /* Transition is set dynamically via JS */
+        /* Pulsing animation for the connecting state */
+        @keyframes pulse-ring {
+            0% { transform: scale(0.8); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(52, 211, 153, 0); }
+            100% { transform: scale(0.8); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
         }
-
-        /* Rarity Gradients & Glows */
-        .rarity-common { 
-            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); 
-            box-shadow: 0 0 15px rgba(59, 130, 246, 0.2);
-            border-bottom: 4px solid #60a5fa;
-        }
-        .rarity-uncommon { 
-            background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
-            box-shadow: 0 0 15px rgba(139, 92, 246, 0.2);
-            border-bottom: 4px solid #a78bfa;
-        }
-        .rarity-rare { 
-            background: linear-gradient(135deg, #d946ef 0%, #be185d 100%);
-            box-shadow: 0 0 15px rgba(217, 70, 239, 0.2);
-            border-bottom: 4px solid #f472b6;
-        }
-        .rarity-mythical { 
-            background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
-            box-shadow: 0 0 15px rgba(239, 68, 68, 0.3);
-            border-bottom: 4px solid #f87171;
-        }
-        .rarity-legendary { 
-            background: linear-gradient(135deg, #eab308 0%, #a16207 100%);
-            box-shadow: 0 0 25px rgba(234, 179, 8, 0.5);
-            border-bottom: 4px solid #fde047;
-            animation: pulse-gold 2s infinite;
-        }
-
-        @keyframes pulse-gold {
-            0%, 100% { box-shadow: 0 0 25px rgba(234, 179, 8, 0.5); }
-            50% { box-shadow: 0 0 40px rgba(234, 179, 8, 0.8); }
-        }
-
-        /* 3D tilt effect on hover for history items */
-        .history-item {
-            transition: transform 0.2s;
-        }
-        .history-item:hover {
-            transform: translateY(-5px) scale(1.05);
-        }
-
-        canvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            pointer-events: none;
-            z-index: 50;
+        .pulse-loader {
+            animation: pulse-ring 2s infinite;
         }
     </style>
 </head>
-<body class="text-white h-screen flex flex-col items-center justify-center relative">
+<body class="bg-gray-900 text-white font-sans h-screen w-screen overflow-hidden flex justify-center items-center">
 
-    <canvas id="particleCanvas"></canvas>
-
-    <!-- Header -->
-    <div class="absolute top-8 text-center z-10">
-        <h1 class="text-4xl md:text-6xl font-black tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-purple-500 to-yellow-400 drop-shadow-lg">
-            EMOJI CASE
-        </h1>
-        <p class="text-slate-400 mt-2 text-sm uppercase tracking-widest">Test your luck</p>
-    </div>
-
-    <!-- Main Case Area -->
-    <div class="relative w-full max-w-5xl px-4 z-10">
+    <!-- Mobile Frame (Limit width on desktop) -->
+    <div class="w-full h-full md:w-[400px] md:h-[850px] md:rounded-[3rem] md:border-8 md:border-gray-800 bg-black relative overflow-hidden shadow-2xl flex flex-col">
         
-        <!-- The Case Window -->
-        <div class="relative h-48 md:h-64 bg-slate-800/50 backdrop-blur-md rounded-xl border border-slate-700 shadow-2xl overflow-hidden mb-10 flex items-center reel-container">
+        <!-- Status Bar (Fake) -->
+        <div class="h-12 w-full flex justify-between items-center px-6 pt-2 text-sm font-bold z-10">
+            <span>9:41</span>
+            <div class="flex space-x-2">
+                <i class="fas fa-signal"></i>
+                <i class="fas fa-wifi"></i>
+                <i class="fas fa-battery-full"></i>
+            </div>
+        </div>
+
+        <!-- APP CONTENT -->
+        <div id="wifi-screen" class="flex-1 overflow-y-auto pt-2 pb-10 transition-all duration-500">
             
-            <!-- Center Indicator -->
-            <div class="center-line"></div>
-            
-            <!-- The Moving Reel -->
-            <div id="reel" class="reel-track pl-[50%]">
-                <!-- Items generated by JS -->
-            </div>
-        </div>
-
-        <!-- Controls -->
-        <div class="flex flex-col items-center gap-6">
-            <button id="openBtn" onclick="openCase()" class="group relative px-12 py-4 bg-gradient-to-br from-green-500 to-emerald-700 rounded-lg font-bold text-xl shadow-[0_0_20px_rgba(16,185,129,0.4)] transition-all hover:scale-105 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed overflow-hidden">
-                <span class="relative z-10">OPEN CASE ($2.50)</span>
-                <div class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
-            </button>
-
-            <div id="status" class="h-8 text-emerald-400 font-bold text-lg opacity-0 transition-opacity duration-300">
-                Opening...
-            </div>
-        </div>
-    </div>
-
-    <!-- Inventory / History -->
-    <div class="absolute bottom-0 w-full bg-slate-900/80 border-t border-slate-800 p-4 z-10">
-        <div class="max-w-6xl mx-auto">
-            <h3 class="text-xs text-slate-500 uppercase font-bold mb-3 tracking-wider">Recent Drops</h3>
-            <div id="history" class="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
-                <!-- History items go here -->
-                <div class="text-slate-600 text-sm italic w-full text-center py-2 opacity-50" id="empty-history">No items opened yet.</div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Win Modal (Hidden by default) -->
-    <div id="winModal" class="fixed inset-0 z-[60] bg-black/80 backdrop-blur-sm flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300">
-        <div class="bg-slate-800 border-2 border-slate-600 rounded-2xl p-1 text-center transform scale-50 transition-transform duration-500" id="winCardContainer">
-            <div class="bg-slate-900 rounded-xl p-8 md:p-12 flex flex-col items-center gap-6 relative overflow-hidden">
+            <!-- Header -->
+            <div class="px-5 mb-6">
+                <h1 class="text-3xl font-bold mb-6">Wi-Fi</h1>
                 
-                <!-- Background radial glow -->
-                <div id="modalGlow" class="absolute inset-0 bg-gradient-to-tr from-transparent via-transparent to-transparent opacity-20"></div>
-
-                <div class="text-6xl md:text-8xl animate-bounce" id="winEmoji">?</div>
-                
-                <div class="space-y-2">
-                    <h2 class="text-3xl md:text-4xl font-black text-white uppercase tracking-tighter" id="winName">ITEM NAME</h2>
-                    <p class="text-lg font-bold" id="winRarity">Rarity</p>
+                <!-- Main Toggle -->
+                <div class="bg-[#1C1C1E] rounded-xl p-4 flex justify-between items-center mb-8">
+                    <span class="text-lg">Wi-Fi</span>
+                    <div class="relative inline-block w-12 mr-2 align-middle select-none transition duration-200 ease-in">
+                        <input type="checkbox" name="toggle" id="wifi-toggle" class="toggle-checkbox absolute block w-7 h-7 rounded-full bg-white border-4 appearance-none cursor-pointer transition-all duration-300 right-0 border-[#34C759]" checked/>
+                        <label for="wifi-toggle" class="toggle-label block overflow-hidden h-7 rounded-full bg-[#34C759] cursor-pointer"></label>
+                    </div>
                 </div>
 
-                <button onclick="closeModal()" class="mt-4 px-8 py-2 bg-slate-700 hover:bg-slate-600 rounded text-white font-medium transition-colors">
-                    Collect Item
-                </button>
+                <!-- Networks List -->
+                <div class="text-xs text-gray-400 uppercase font-semibold ml-4 mb-2">Networks</div>
+                <div class="bg-[#1C1C1E] rounded-xl overflow-hidden" id="network-list">
+                    <!-- JavaScript will populate this -->
+                </div>
+                
+                <div class="mt-8 text-center text-gray-500 text-sm">
+                    <p>Ask to Join Networks</p>
+                    <div class="mt-4 border-t border-gray-800 pt-4">
+                        <p>Auto-Join Hotspot</p>
+                    </div>
+                </div>
             </div>
         </div>
+
+        <!-- SPEED TEST SCREEN (Initially Hidden) -->
+        <div id="speed-screen" class="absolute inset-0 bg-black translate-y-full transition-transform duration-500 flex flex-col items-center justify-center z-20">
+            <div class="absolute top-6 left-6 cursor-pointer" onclick="closeSpeedTest()">
+                <i class="fas fa-chevron-down text-2xl text-gray-400"></i>
+            </div>
+            
+            <h2 class="text-[#34C759] text-xl font-bold mb-10 tracking-widest uppercase">Satellite Connected</h2>
+
+            <!-- SVG Gauge -->
+            <div class="relative w-64 h-64 mb-10">
+                <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                    <!-- Background Circle -->
+                    <circle cx="50" cy="50" r="45" fill="none" stroke="#1C1C1E" stroke-width="6" />
+                    <!-- Progress Circle -->
+                    <circle id="gauge-progress" cx="50" cy="50" r="45" fill="none" stroke="#34C759" stroke-width="6" 
+                            stroke-dasharray="283" stroke-dashoffset="283" stroke-linecap="round" 
+                            class="gauge-circle shadow-[0_0_15px_rgba(52,211,153,0.5)]"/>
+                </svg>
+                <!-- Center Text -->
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-white">
+                    <span id="speed-value" class="text-5xl font-bold tabular-nums">0</span>
+                    <span class="text-sm text-gray-400 mt-1">Mbps</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-8 w-full px-12">
+                <div class="text-center">
+                    <div class="text-gray-500 text-xs uppercase mb-1">Ping</div>
+                    <div class="text-xl font-mono text-white"><span id="ping-value">--</span> ms</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-gray-500 text-xs uppercase mb-1">Upload</div>
+                    <div class="text-xl font-mono text-white"><span id="upload-value">--</span> Mbps</div>
+                </div>
+            </div>
+
+            <button onclick="startSpeedTest()" id="test-btn" class="mt-12 px-8 py-3 bg-[#1C1C1E] rounded-full text-[#34C759] font-bold border border-[#34C759] hover:bg-[#34C759] hover:text-white transition-colors">
+                Run Test Again
+            </button>
+        </div>
+
+        <!-- PASSWORD MODAL (Overlay) -->
+        <div id="password-modal" class="absolute inset-0 bg-black/80 backdrop-blur-md z-30 hidden flex flex-col justify-end">
+            <div class="bg-[#1C1C1E] rounded-t-3xl p-6 pb-12 w-full animate-[slideUp_0.3s_ease-out]">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-bold">Enter Password</h3>
+                    <button onclick="closeModal()" class="text-blue-500 font-medium">Cancel</button>
+                </div>
+                
+                <div class="text-center mb-6">
+                    <i class="fas fa-satellite-dish text-4xl text-gray-400 mb-2"></i>
+                    <p class="font-semibold text-white">Satellite Internet</p>
+                    <p class="text-xs text-gray-500">Secured via Starlink Protocol</p>
+                </div>
+
+                <div class="relative mb-6">
+                    <input type="text" id="password-input" class="w-full bg-gray-800 text-white rounded-lg px-4 py-3 border border-gray-700 focus:border-[#34C759] focus:outline-none transition-colors text-center tracking-widest font-mono" placeholder="Password" readonly>
+                    <i class="fas fa-lock absolute right-4 top-3.5 text-gray-500"></i>
+                </div>
+
+                <div class="flex flex-col gap-3">
+                    <button onclick="generatePassword()" class="w-full bg-gray-700 hover:bg-gray-600 text-white font-semibold py-3.5 rounded-xl transition-all active:scale-95 flex items-center justify-center gap-2">
+                        <i class="fas fa-wand-magic-sparkles"></i> Generate Key
+                    </button>
+                    <button onclick="joinNetwork()" id="join-btn" class="w-full bg-[#34C759] hover:bg-green-500 text-white font-bold py-3.5 rounded-xl transition-all opacity-50 cursor-not-allowed active:scale-95 shadow-lg shadow-green-900/20" disabled>
+                        Join Network
+                    </button>
+                </div>
+            </div>
+        </div>
+
     </div>
 
     <script>
-        // --- Configuration ---
-        const CARD_WIDTH = 140; // Width + gap
-        const TOTAL_CARDS = 80;  // How many cards to generate for the strip
-        const WIN_INDEX = 65;    // The index the slider will stop at
-        
-        // --- Item Database ---
-        const items = [
-            // Common (Blue) - 50%
-            { id: 1, emoji: '🎈', name: 'Balloon', rarity: 'common', color: '#3b82f6', weight: 500 },
-            { id: 2, emoji: '🧢', name: 'Cap', rarity: 'common', color: '#3b82f6', weight: 500 },
-            { id: 3, emoji: '🐟', name: 'Fish', rarity: 'common', color: '#3b82f6', weight: 500 },
-            { id: 4, emoji: '🧊', name: 'Ice', rarity: 'common', color: '#3b82f6', weight: 500 },
-            { id: 5, emoji: '📎', name: 'Clip', rarity: 'common', color: '#3b82f6', weight: 500 },
-            
-            // Uncommon (Purple) - 25%
-            { id: 6, emoji: '👾', name: 'Invader', rarity: 'uncommon', color: '#8b5cf6', weight: 250 },
-            { id: 7, emoji: '🔮', name: 'Crystal', rarity: 'uncommon', color: '#8b5cf6', weight: 250 },
-            { id: 8, emoji: '🍇', name: 'Grapes', rarity: 'uncommon', color: '#8b5cf6', weight: 250 },
-            { id: 9, emoji: '☂️', name: 'Umbrella', rarity: 'uncommon', color: '#8b5cf6', weight: 250 },
-
-            // Rare (Pink) - 15%
-            { id: 10, emoji: '🦄', name: 'Unicorn', rarity: 'rare', color: '#d946ef', weight: 150 },
-            { id: 11, emoji: '🧠', name: 'Brain', rarity: 'rare', color: '#d946ef', weight: 150 },
-            { id: 12, emoji: '🌸', name: 'Blossom', rarity: 'rare', color: '#d946ef', weight: 150 },
-
-            // Mythical (Red) - 8%
-            { id: 13, emoji: '👹', name: 'Oni', rarity: 'mythical', color: '#ef4444', weight: 80 },
-            { id: 14, emoji: '🚗', name: 'Racer', rarity: 'mythical', color: '#ef4444', weight: 80 },
-            { id: 15, emoji: '🌹', name: 'Rose', rarity: 'mythical', color: '#ef4444', weight: 80 },
-
-            // Legendary (Gold) - 2%
-            { id: 16, emoji: '👑', name: 'Crown', rarity: 'legendary', color: '#eab308', weight: 20 },
-            { id: 17, emoji: '🦁', name: 'Lion', rarity: 'legendary', color: '#eab308', weight: 20 },
-            { id: 18, emoji: '⭐', name: 'Star', rarity: 'legendary', color: '#eab308', weight: 20 },
+        // --- DATA & STATE ---
+        const networks = [
+            { id: 1, name: 'Home_Wi-Fi_5G', locked: true, signal: 3 },
+            { id: 2, name: 'Neighbors_Network', locked: true, signal: 1 },
+            { id: 3, name: 'Satellite Internet', locked: true, signal: 3, special: true },
+            { id: 4, name: 'CoffeeShop_Free', locked: false, signal: 2 },
+            { id: 5, name: 'xfinitywifi', locked: true, signal: 2 }
         ];
 
-        // --- State ---
-        let isSpinning = false;
-        const reel = document.getElementById('reel');
-        const openBtn = document.getElementById('openBtn');
-        const statusDiv = document.getElementById('status');
-        const historyDiv = document.getElementById('history');
-        const modal = document.getElementById('winModal');
-        const winCardContainer = document.getElementById('winCardContainer');
+        let connectedNetworkId = null;
+        let isModalOpen = false;
 
-        // --- Logic ---
+        // --- DOM ELEMENTS ---
+        const networkListEl = document.getElementById('network-list');
+        const modalEl = document.getElementById('password-modal');
+        const passwordInput = document.getElementById('password-input');
+        const joinBtn = document.getElementById('join-btn');
+        const speedScreen = document.getElementById('speed-screen');
+        const gaugeProgress = document.getElementById('gauge-progress');
+        const speedValue = document.getElementById('speed-value');
 
-        // Weighted random selector
-        function getRandomItem() {
-            const totalWeight = items.reduce((sum, item) => sum + item.weight, 0);
-            let random = Math.random() * totalWeight;
+        // --- RENDER NETWORKS ---
+        function renderNetworks() {
+            networkListEl.innerHTML = '';
             
-            for (const item of items) {
-                if (random < item.weight) return item;
-                random -= item.weight;
-            }
-            return items[0];
+            networks.forEach((net, index) => {
+                const isConnected = connectedNetworkId === net.id;
+                const borderClass = index !== networks.length - 1 ? 'border-b border-gray-800' : '';
+                
+                // Style for the Special Network
+                const textColor = net.special ? 'text-[#34C759]' : 'text-white';
+                const specialIcon = net.special ? '<i class="fas fa-satellite-dish mr-2 text-xs"></i>' : '';
+
+                const item = document.createElement('div');
+                item.className = `p-4 flex justify-between items-center cursor-pointer hover:bg-gray-800 transition-colors ${borderClass}`;
+                item.onclick = () => handleNetworkClick(net);
+
+                item.innerHTML = `
+                    <div class="flex items-center flex-1">
+                        ${isConnected ? '<i class="fas fa-check text-[#34C759] mr-3"></i>' : '<div class="w-7"></div>'} 
+                        <span class="text-[17px] font-medium ${textColor}">
+                            ${specialIcon}${net.name}
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-3 text-gray-500">
+                        ${net.locked ? '<i class="fas fa-lock text-xs"></i>' : ''}
+                        <i class="fas fa-wifi"></i>
+                        <i class="fas fa-info-circle text-blue-500 text-lg ml-2"></i>
+                    </div>
+                `;
+                networkListEl.appendChild(item);
+            });
         }
 
-        // Generate a card DOM element
-        function createCard(item) {
-            const div = document.createElement('div');
-            div.className = `flex-shrink-0 w-32 h-32 md:w-32 md:h-32 rounded-lg flex items-center justify-center text-5xl bg-slate-700 relative overflow-hidden rarity-${item.rarity}`;
-            div.innerHTML = `
-                <div class="relative z-10 drop-shadow-md transform transition-transform group-hover:scale-110">${item.emoji}</div>
-            `;
-            return div;
-        }
+        // --- INTERACTION LOGIC ---
 
-        function createHistoryItem(item) {
-            const div = document.createElement('div');
-            div.className = `flex-shrink-0 w-16 h-16 rounded-md flex items-center justify-center text-2xl history-item cursor-pointer rarity-${item.rarity}`;
-            div.innerHTML = item.emoji;
-            div.title = item.name;
-            return div;
-        }
+        function handleNetworkClick(network) {
+            if (network.id === connectedNetworkId) return; // Already connected
 
-        // Initialize the view with some dummy cards
-        function init() {
-            reel.innerHTML = '';
-            for(let i=0; i<10; i++) {
-                reel.appendChild(createCard(getRandomItem()));
-            }
-        }
-
-        async function openCase() {
-            if (isSpinning) return;
-            isSpinning = true;
-            openBtn.disabled = true;
-            statusDiv.style.opacity = '1';
-            statusDiv.textContent = 'Rolling...';
-
-            // 1. Prepare the Reel
-            reel.style.transition = 'none';
-            reel.style.transform = 'translateX(0)';
-            reel.innerHTML = '';
-
-            // 2. Generate the Sequence
-            const winningItem = getRandomItem();
-            const sequence = [];
-            
-            for (let i = 0; i < TOTAL_CARDS; i++) {
-                if (i === WIN_INDEX) {
-                    sequence.push(winningItem);
+            if (network.special) {
+                // Open Custom Modal for Satellite
+                openModal();
+            } else {
+                // Generic logic for others (just fake connect immediately for demo)
+                // In a real app, this would show input too
+                if(!network.locked) {
+                    connectedNetworkId = network.id;
+                    renderNetworks();
                 } else {
-                    sequence.push(getRandomItem());
+                    alert("This network is just for decoration. Click 'Satellite Internet'!");
                 }
             }
-
-            // 3. Render Sequence to DOM
-            sequence.forEach(item => {
-                reel.appendChild(createCard(item));
-            });
-
-            // 4. Calculate Scroll Position
-            // We want the WIN_INDEX card to be centered.
-            // Width of one unit = 128px (w-32) + 16px (gap-4) = 144px approximately defined in CSS
-            // Let's rely on computed style for exactness or just hardcode visually matching values.
-            // Card width: 128px (w-32). Gap: 16px (1rem). Total unit: 144px.
-            const cardUnit = 144; 
-            
-            // Random jitter within the card so line isn't always perfect center (-40 to +40 px)
-            const jitter = Math.floor(Math.random() * 80) - 40;
-            
-            // Position: (Index * Unit) - (Half Screen) + (Half Card) + Jitter
-            // Since we use pl-[50%], 0 is the start of the first card at the center line.
-            // We want to move LEFT, so negative translateX.
-            const targetPosition = -((WIN_INDEX * cardUnit) + jitter);
-
-            // Force reflow to ensure browser accepts the position reset
-            reel.offsetHeight; 
-
-            // 5. Trigger Animation
-            // Cubic-bezier for "Fast start, slow stop" (ease-out)
-            setTimeout(() => {
-                reel.style.transition = 'transform 6s cubic-bezier(0.15, 0, 0.10, 1)';
-                reel.style.transform = `translateX(${targetPosition}px)`;
-            }, 50);
-
-            // 6. Handle Finish
-            setTimeout(() => {
-                finishSpin(winningItem);
-            }, 6000); // Must match transition duration
         }
 
-        function finishSpin(item) {
-            isSpinning = false;
-            openBtn.disabled = false;
-            statusDiv.textContent = `You got: ${item.name}!`;
-
-            // Update History
-            const emptyMsg = document.getElementById('empty-history');
-            if(emptyMsg) emptyMsg.remove();
-            
-            const hItem = createHistoryItem(item);
-            historyDiv.insertBefore(hItem, historyDiv.firstChild);
-            
-            // Show Modal
-            showWinModal(item);
-
-            // Kaboom
-            if (item.rarity === 'legendary' || item.rarity === 'mythical') {
-                loopParticles(item.color); // Intense
-            } else {
-                explodeParticles(item.color); // Normal
-            }
-        }
-
-        function showWinModal(item) {
-            document.getElementById('winEmoji').textContent = item.emoji;
-            document.getElementById('winName').textContent = item.name;
-            const rElem = document.getElementById('winRarity');
-            rElem.textContent = item.rarity.toUpperCase();
-            rElem.style.color = item.color;
-            
-            const glow = document.getElementById('modalGlow');
-            glow.className = `absolute inset-0 opacity-40 bg-gradient-to-tr from-${item.rarity} via-transparent to-transparent`;
-            // Tailwind doesn't interpolate dynamic class names well for gradients, inline style:
-            glow.style.background = `radial-gradient(circle, ${item.color}40 0%, transparent 70%)`;
-
-            winCardContainer.className = `bg-slate-800 border-4 rounded-2xl p-1 text-center transform scale-50 transition-all duration-500 rarity-${item.rarity}`;
-            winCardContainer.style.borderColor = item.color;
-
-            modal.classList.remove('pointer-events-none', 'opacity-0');
-            
-            // Pop in animation
-            setTimeout(() => {
-                winCardContainer.style.transform = 'scale(1)';
-            }, 50);
+        function openModal() {
+            modalEl.classList.remove('hidden');
+            // Reset state
+            passwordInput.value = '';
+            joinBtn.disabled = true;
+            joinBtn.classList.add('opacity-50', 'cursor-not-allowed');
         }
 
         function closeModal() {
-            modal.classList.add('opacity-0');
-            modal.classList.add('pointer-events-none');
-            winCardContainer.style.transform = 'scale(0.5)';
-            statusDiv.style.opacity = '0';
+            modalEl.classList.add('hidden');
         }
 
-        init();
-
-        // --- Particle System (High Performance) ---
-        const canvas = document.getElementById('particleCanvas');
-        const ctx = canvas.getContext('2d');
-        let particles = [];
-        let animationFrame;
-
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
-
-        class Particle {
-            constructor(x, y, color) {
-                this.x = x;
-                this.y = y;
-                this.color = color;
-                // Random spread angle
-                const angle = Math.random() * Math.PI * 2;
-                const velocity = Math.random() * 15 + 5; // Fast explosion
-                this.vx = Math.cos(angle) * velocity;
-                this.vy = Math.sin(angle) * velocity;
-                this.gravity = 0.5;
-                this.friction = 0.95;
-                this.alpha = 1;
-                this.decay = Math.random() * 0.02 + 0.01;
-                this.size = Math.random() * 8 + 4;
-            }
-
-            update() {
-                this.vx *= this.friction;
-                this.vy *= this.friction;
-                this.vy += this.gravity;
-                this.x += this.vx;
-                this.y += this.vy;
-                this.alpha -= this.decay;
-                this.size *= 0.98;
-            }
-
-            draw() {
-                ctx.save();
-                ctx.globalAlpha = this.alpha;
-                ctx.fillStyle = this.color;
-                
-                // Draw square/diamond shape for "confetti" look
-                ctx.translate(this.x, this.y);
-                ctx.rotate(Math.atan2(this.vy, this.vx));
-                ctx.fillRect(-this.size/2, -this.size/2, this.size, this.size);
-                
-                ctx.restore();
-            }
-        }
-
-        function animateParticles() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        function generatePassword() {
+            const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+            let pass = "";
+            for(let i=0; i<4; i++) pass += chars.charAt(Math.floor(Math.random() * chars.length));
+            pass += "-";
+            for(let i=0; i<4; i++) pass += chars.charAt(Math.floor(Math.random() * chars.length));
             
-            for (let i = particles.length - 1; i >= 0; i--) {
-                const p = particles[i];
-                p.update();
-                p.draw();
-                if (p.alpha <= 0) {
-                    particles.splice(i, 1);
+            // Typewriter effect
+            passwordInput.value = "";
+            let i = 0;
+            const typeTimer = setInterval(() => {
+                passwordInput.value += pass.charAt(i);
+                i++;
+                if(i >= pass.length) {
+                    clearInterval(typeTimer);
+                    enableJoin();
+                }
+            }, 50);
+        }
+
+        function enableJoin() {
+            joinBtn.disabled = false;
+            joinBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        }
+
+        function joinNetwork() {
+            const btnText = joinBtn.innerText;
+            
+            // Show loading state on button
+            joinBtn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Connecting...';
+            
+            setTimeout(() => {
+                // Success logic
+                connectedNetworkId = 3; // Satellite ID
+                closeModal();
+                renderNetworks();
+                
+                // Show Speed Test after a brief delay
+                setTimeout(() => {
+                    openSpeedTest();
+                }, 800);
+            }, 1500);
+        }
+
+        // --- SPEEDOMETER LOGIC ---
+
+        function openSpeedTest() {
+            speedScreen.classList.remove('translate-y-full');
+            startSpeedTest();
+        }
+
+        function closeSpeedTest() {
+            speedScreen.classList.add('translate-y-full');
+        }
+
+        function startSpeedTest() {
+            // Reset Gauge
+            gaugeProgress.style.strokeDashoffset = 283; // Full circle circumference
+            speedValue.innerText = "0";
+            document.getElementById('ping-value').innerText = '--';
+            document.getElementById('upload-value').innerText = '--';
+
+            // Animate
+            let currentSpeed = 0;
+            let targetSpeed = 850 + Math.random() * 150; // Random high speed between 850 and 1000
+            let duration = 3000; // 3 seconds
+            let startTime = null;
+
+            // Ping jitter
+            setTimeout(() => {
+                document.getElementById('ping-value').innerText = Math.floor(Math.random() * 15) + 5;
+            }, 1000);
+
+            function animate(timestamp) {
+                if (!startTime) startTime = timestamp;
+                const progress = timestamp - startTime;
+                const percent = Math.min(progress / duration, 1);
+                
+                // Easing function for speed ramp up
+                const easeOutQuad = t => t * (2 - t);
+                const easedPercent = easeOutQuad(percent);
+
+                // Update number
+                currentSpeed = Math.floor(easedPercent * targetSpeed);
+                // Add some jitter/fluctuation
+                if (percent < 1 && percent > 0.5) {
+                    currentSpeed += Math.floor(Math.random() * 20 - 10);
+                }
+                speedValue.innerText = currentSpeed;
+
+                // Update SVG circle (283 is circumference of r=45)
+                // Invert logic: 283 is empty, 0 is full.
+                // We want to go from 283 down to roughly 20 (almost full circle)
+                const maxOffset = 40; 
+                const offset = 283 - (easedPercent * (283 - maxOffset));
+                gaugeProgress.style.strokeDashoffset = offset;
+
+                // Color change based on speed
+                if(currentSpeed < 300) gaugeProgress.style.stroke = "#EAB308"; // Yellow
+                else gaugeProgress.style.stroke = "#34C759"; // Green
+
+                if (progress < duration) {
+                    requestAnimationFrame(animate);
+                } else {
+                    // Final values
+                    speedValue.innerText = Math.floor(targetSpeed);
+                    document.getElementById('upload-value').innerText = Math.floor(targetSpeed / 5);
                 }
             }
-
-            if (particles.length > 0) {
-                animationFrame = requestAnimationFrame(animateParticles);
-            }
+            requestAnimationFrame(animate);
         }
 
-        function explodeParticles(color) {
-            const centerX = window.innerWidth / 2;
-            const centerY = window.innerHeight / 2;
-            
-            for (let i = 0; i < 150; i++) {
-                particles.push(new Particle(centerX, centerY, color));
-            }
-            // Add some gold ones for flair
-            for (let i = 0; i < 50; i++) {
-                particles.push(new Particle(centerX, centerY, '#fbbf24'));
-            }
-            
-            cancelAnimationFrame(animationFrame);
-            animateParticles();
-        }
-
-        function loopParticles(color) {
-             // For legendaries, multiple bursts
-             explodeParticles(color);
-             setTimeout(() => explodeParticles(color), 300);
-             setTimeout(() => explodeParticles('#ffffff'), 600);
-        }
+        // Init
+        renderNetworks();
 
     </script>
 </body>
